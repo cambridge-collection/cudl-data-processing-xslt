@@ -45,22 +45,21 @@
     <xsl:if test="$useMathJax or $has_dropCap">
       <script src="https://code.jquery.com/jquery-3.5.1.min.js" integrity="sha256-9/aliU8dGd2tb6OSsuzixeV4y/faTqgFtohetphbbj0=" crossorigin="anonymous"/>
       <script src="{$path-to-cudl-resources}/javascript/jquery.inview/jquery.inview.min.js"/>
+      <xsl:if test="$has_dropCap">
+        <script src="{$path-to-cudl-resources}/javascript/dropcap/dropcap.min.js"/>
+      </xsl:if>
       <xsl:if test="$useMathJax">
+        <!-- Read by the StartupHook below so cudl-services rewrites the URL as an attribute -->
+        <link id="stretchies-js" rel="preload" as="script" href="{$path-to-cudl-resources}/javascript/stretchies.js"/>
         <script type="text/x-mathjax-config">
-          <xsl:text disable-output-escaping="yes">MathJax.Hub.Register.StartupHook("End",function () {$('&lt;script>').attr('type', "text/javascript").attr('src', "</xsl:text>
-          <xsl:value-of select="$path-to-cudl-resources"/>
-          <xsl:text disable-output-escaping="yes">/javascript/stretchies.js").appendTo('body');});</xsl:text>
+          <xsl:text disable-output-escaping="yes">MathJax.Hub.Register.StartupHook("End",function () {$('&lt;script>').attr('type', "text/javascript").attr('src', $('#stretchies-js').attr('href')).appendTo('body');});</xsl:text>
         </script>
       </xsl:if>
       <script type="text/javascript">
-        <xsl:text disable-output-escaping="yes">$('body').on('inview', function(event, isInView) {</xsl:text>
+        <xsl:text disable-output-escaping="yes">$('body').one('inview', function(event, isInView) {</xsl:text>
         <xsl:text>&#10;</xsl:text>
-        <xsl:text disable-output-escaping="yes">if (isInView &amp;&amp; ( $('#MathJax-script').length == 0 || $('#dropCap-script').length == 0)) {</xsl:text>
+        <xsl:text disable-output-escaping="yes">if (isInView) {</xsl:text>
         <xsl:if test="$has_dropCap">
-          <xsl:text>&#10;</xsl:text>
-          <xsl:text disable-output-escaping="yes">$('&lt;script>').attr('id', "dropCap-script").attr('type', "text/javascript").attr('src', "</xsl:text>
-          <xsl:value-of select="$path-to-cudl-resources"/>
-          <xsl:text disable-output-escaping="yes">/javascript/dropcap/dropcap.min.js").appendTo('body');</xsl:text>
           <xsl:text>&#10;</xsl:text>
           <xsl:text>var dropcaps = document.querySelectorAll(".dropCap");</xsl:text>
           <xsl:text>window.Dropcap.layout(dropcaps, 3);</xsl:text>
